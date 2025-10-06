@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Monitor de Scans</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;margin:20px}
+    h1{font-size:28px}
+    #count{font-size:48px;color:#222}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:8px;border:1px solid #ddd;text-align:left;font-size:14px}
+    th{background:#f4f4f4}
+  </style>
+</head>
+<body>
+  <h1>Monitor de QR Scans</h1>
+  <div>Scans totais: <span id="count">0</span></div>
+  <table>
+    <thead><tr><th>Horário (UTC)</th><th>IP</th><th>User-Agent</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const countEl = document.getElementById('count');
+    const rowsEl = document.getElementById('rows');
+    const socket = io();
+
+    function render(data){
+      countEl.textContent = data.totalScans;
+      rowsEl.innerHTML = '';
+      (data.recentScans || []).forEach(r=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.time}</td>
+          <td>${r.ip}</td>
+          <td>${r.ua}</td>
+        `;
+        rowsEl.appendChild(tr);
+      });
+    }
+
+    socket.on('update', render);
+    fetch('/status.json').then(r=>r.json()).then(render).catch(()=>{});
+  </script>
+</body>
+</html>
